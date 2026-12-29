@@ -1,0 +1,40 @@
+#cloud-config
+package_update: true
+packages:
+  - python3-venv
+write_files:
+  - path: /opt/notes/app.py
+    encoding: b64
+    content: ${app_py}
+  - path: /opt/notes/requirements.txt
+    encoding: b64
+    content: ${requirements}
+  - path: /etc/notes.env
+    content: |
+      AZURE_CLIENT_ID=${client_id}
+      KEY_VAULT_URL=${vault_url}
+      SQL_SERVER=${sql_server}
+      SQL_USER=${sql_user}
+      SQL_DATABASE=notes
+  - path: /etc/systemd/system/notes.service
+    content: |
+      [Unit]
+      Description=Notes API
+      After=network-online.target
+      Wants=network-online.target
+
+      [Service]
+      EnvironmentFile=/etc/notes.env
+      WorkingDirectory=/opt/notes
+      ExecStart=/opt/notes/venv/bin/gunicorn --bind 0.0.0.0:8080 --workers 2 app:app
+      DynamicUser=yes
+      Restart=always
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - python3 -m venv /opt/notes/venv
+  - /opt/notes/venv/bin/pip install -r /opt/notes/requirements.txt
+  - systemctl daemon-reload
+  - systemctl enable --now notes

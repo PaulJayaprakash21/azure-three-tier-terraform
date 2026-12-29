@@ -1,0 +1,26 @@
+#cloud-config
+package_update: true
+packages:
+  - nginx
+write_files:
+  - path: /etc/nginx/conf.d/site.conf
+    content: |
+      server {
+        listen 80 default_server;
+
+        # Checks the web tier alone
+        location = /web-health {
+          default_type text/plain;
+          return 200 "web ok\n";
+        }
+
+        location / {
+          proxy_pass http://${app_private_ip}:8080;
+          proxy_set_header Host $host;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_connect_timeout 5s;
+        }
+      }
+runcmd:
+  - rm -f /etc/nginx/sites-enabled/default
+  - systemctl restart nginx
