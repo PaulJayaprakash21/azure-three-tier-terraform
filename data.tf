@@ -15,7 +15,6 @@ resource "random_password" "sql" {
   override_special = "!#%*-_"
 }
 
-# ---------- Azure SQL, reachable only from inside the VNet ----------
 resource "azurerm_mssql_server" "this" {
   name                          = "sql-${var.name}-${random_string.suffix.result}"
   location                      = azurerm_resource_group.this.location
@@ -69,7 +68,6 @@ resource "azurerm_private_endpoint" "sql" {
   }
 }
 
-# ---------- Key Vault holds the database password ----------
 resource "azurerm_key_vault" "this" {
   name                       = "kv-${var.name}-${random_string.suffix.result}"
   location                   = azurerm_resource_group.this.location

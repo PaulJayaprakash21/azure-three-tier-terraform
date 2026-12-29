@@ -21,7 +21,7 @@ variable "location" {
 }
 
 variable "admin_cidr" {
-  description = "Your public IP in CIDR form, for example 203.0.113.10/32. Only this range can use SSH."
+  description = "Public IP range allowed to use SSH, in CIDR form."
   type        = string
 
   validation {

@@ -8,7 +8,6 @@ write_files:
       server {
         listen 80 default_server;
 
-        # Checks the web tier alone
         location = /web-health {
           default_type text/plain;
           return 200 "web ok\n";

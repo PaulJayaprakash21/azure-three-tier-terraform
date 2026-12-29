@@ -8,7 +8,6 @@ locals {
   app_private_ip = "10.30.2.10"
 }
 
-# ---------- Web tier: nginx, the only server with a public IP ----------
 resource "azurerm_public_ip" "web" {
   name                = "pip-${var.name}-web"
   location            = azurerm_resource_group.this.location
@@ -65,7 +64,6 @@ resource "azurerm_linux_virtual_machine" "web" {
   depends_on = [azurerm_subnet_network_security_group_association.web]
 }
 
-# ---------- Application tier: Flask API, private only ----------
 resource "azurerm_user_assigned_identity" "app" {
   name                = "id-${var.name}-app"
   location            = azurerm_resource_group.this.location
@@ -133,7 +131,6 @@ resource "azurerm_linux_virtual_machine" "app" {
     storage_account_type = "StandardSSD_LRS"
   }
 
-  # cloud-init needs the internet route, the database and the secret on first boot.
   depends_on = [
     azurerm_subnet_nat_gateway_association.app,
     azurerm_nat_gateway_public_ip_association.this,

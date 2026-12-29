@@ -1,7 +1,3 @@
-# Azure allows all traffic inside a VNet by default, so each NSG ends with a
-# deny rule. Only the traffic listed above it can reach the subnet.
-
-# Web tier: HTTP from anyone, SSH only from my IP
 resource "azurerm_network_security_group" "web" {
   name                = "nsg-web"
   location            = azurerm_resource_group.this.location
@@ -49,7 +45,6 @@ resource "azurerm_subnet_network_security_group_association" "web" {
   network_security_group_id = azurerm_network_security_group.web.id
 }
 
-# App tier: only the web subnet can connect
 resource "azurerm_network_security_group" "app" {
   name                = "nsg-app"
   location            = azurerm_resource_group.this.location
@@ -97,7 +92,6 @@ resource "azurerm_subnet_network_security_group_association" "app" {
   network_security_group_id = azurerm_network_security_group.app.id
 }
 
-# Data tier: only the app subnet can reach SQL
 resource "azurerm_network_security_group" "data" {
   name                = "nsg-data"
   location            = azurerm_resource_group.this.location

@@ -26,20 +26,22 @@ You need the Azure CLI, Terraform, an SSH key at `~/.ssh/id_rsa.pub`, and the Ow
 
 ```bash
 az login
-cp terraform.tfvars.example terraform.tfvars   # add your subscription and your IP
+cp terraform.tfvars.example terraform.tfvars
 terraform init
 terraform apply
 ```
 
-The VMs need a few minutes to install everything after Terraform finishes.
+`terraform.tfvars` holds the subscription ID and the IP range allowed to use SSH. The VMs need a few minutes to install everything after Terraform finishes.
 
 ## Test it
+
+`/web-health` only checks nginx. `/health` goes through all three tiers.
 
 ```bash
 URL=$(terraform output -raw app_url)
 
-curl $URL/web-health    # web tier only
-curl $URL/health        # goes through web, app and data
+curl $URL/web-health
+curl $URL/health
 curl -H "Content-Type: application/json" -d '{"body":"hello from the web tier"}' $URL/notes
 curl $URL/notes
 ```

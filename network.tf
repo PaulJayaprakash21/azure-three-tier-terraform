@@ -12,7 +12,6 @@ resource "azurerm_virtual_network" "this" {
   tags                = var.tags
 }
 
-# One subnet for each tier.
 resource "azurerm_subnet" "web" {
   name                 = "snet-web"
   resource_group_name  = azurerm_resource_group.this.name
@@ -34,11 +33,9 @@ resource "azurerm_subnet" "data" {
   virtual_network_name = azurerm_virtual_network.this.name
   address_prefixes     = ["10.30.3.0/24"]
 
-  # Without this, NSG rules are ignored for private endpoints.
   private_endpoint_network_policies = "NetworkSecurityGroupEnabled"
 }
 
-# The app server has no public IP, so it reaches package repositories through NAT.
 resource "azurerm_public_ip" "nat" {
   name                = "pip-${var.name}-nat"
   location            = azurerm_resource_group.this.location

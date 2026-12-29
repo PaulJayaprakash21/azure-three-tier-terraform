@@ -1,4 +1,3 @@
-"""Notes API. Runs on the app server and stores data in Azure SQL."""
 import os
 from functools import lru_cache
 
@@ -18,7 +17,6 @@ CREATE TABLE dbo.notes (
 
 @lru_cache(maxsize=1)
 def sql_password() -> str:
-    """Read the password from Key Vault with the VM's managed identity."""
     from azure.identity import DefaultAzureCredential
     from azure.keyvault.secrets import SecretClient
 
@@ -59,7 +57,6 @@ def index():
 
 @app.get("/health")
 def health():
-    """Healthy only when the database answers, so it tests all three tiers."""
     try:
         run("SELECT 1")
     except Exception:
